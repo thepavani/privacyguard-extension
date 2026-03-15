@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrivacyGuard</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0c0c14;
+  --bg2: #13131e;
+  --bg3: #1a1a28;
+  --surface: #1e1e2e;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.13);
+  --text: #eeeef5;
+  --muted: #8888a0;
+  --dim: #505060;
+  --accent: #6c5ce7;
+  --accent2: #a29bfe;
+  --green: #00cec9;
+  --red: #ff6b6b;
+  --amber: #fdcb6e;
+}
+body {
+  width: 360px;
+  min-height: 200px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 13px;
+}
+
+/* HEADER */
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+}
+.logo { display: flex; align-items: center; gap: 8px; }
+.logo-icon {
+  width: 24px; height: 24px; background: var(--accent);
+  border-radius: 6px; display: flex; align-items: center; justify-content: center;
+}
+.logo-text { font-weight: 700; font-size: 13px; letter-spacing: -0.01em; }
+.domain-pill {
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 100px; padding: 3px 10px;
+  font-size: 11px; color: var(--muted); max-width: 160px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* SCORE BAR */
+.score-bar {
+  padding: 12px 14px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.score-circle {
+  width: 52px; height: 52px; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 2px solid var(--border2); flex-shrink: 0;
+}
+.score-num { font-size: 18px; font-weight: 700; line-height: 1; }
+.score-lbl { font-size: 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 1px; }
+.score-info { flex: 1; }
+.score-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+.score-sub { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 4px; animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* STATS ROW */
+.stats-row {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+.stat { padding: 8px 6px; text-align: center; border-right: 1px solid var(--border); }
+.stat:last-child { border-right: none; }
+.stat-val { font-size: 18px; font-weight: 700; line-height: 1; margin-bottom: 2px; }
+.stat-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* TRACKER LIST */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px 5px;
+}
+.section-title { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 500; }
+.section-badge {
+  font-size: 9px; padding: 1px 6px; border-radius: 100px; font-weight: 600;
+}
+
+.tracker-list { padding: 0 10px 4px; max-height: 220px; overflow-y: auto; }
+.tracker-list::-webkit-scrollbar { width: 3px; }
+.tracker-list::-webkit-scrollbar-track { background: transparent; }
+.tracker-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.tracker-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 4px; border-bottom: 1px solid var(--border);
+}
+.tracker-item:last-child { border-bottom: none; }
+.risk-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.tracker-name { font-size: 12px; font-weight: 500; flex: 1; }
+.tracker-cat {
+  font-size: 9px; padding: 2px 6px; border-radius: 100px;
+  background: var(--bg3); color: var(--muted); border: 1px solid var(--border);
+}
+.tracker-time { font-size: 9px; color: var(--dim); min-width: 28px; text-align: right; }
+
+/* NEW tracker animation */
+.tracker-item.new-tracker { animation: slideIn 0.3s ease; }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+
+/* EMPTY STATE */
+.empty-state {
+  padding: 24px 14px; text-align: center;
+}
+.empty-icon { font-size: 28px; margin-bottom: 8px; }
+.empty-title { font-size: 13px; font-weight: 600; color: var(--green); margin-bottom: 4px; }
+.empty-sub { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+/* LOADING */
+.loading-state { padding: 20px 14px; text-align: center; color: var(--muted); font-size: 12px; }
+.spinner {
+  width: 20px; height: 20px; border: 2px solid var(--border2);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 0.8s linear infinite; margin: 0 auto 10px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* FOOTER */
+.footer {
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.footer-left { font-size: 10px; color: var(--dim); }
+.open-website {
+  font-size: 10px; color: var(--accent2);
+  background: none; border: none; cursor: pointer; padding: 0;
+  text-decoration: underline;
+}
+.open-website:hover { color: var(--text); }
+
+/* COOKIE ALERT */
+.cookie-alert {
+  margin: 8px 10px 0;
+  background: rgba(255,107,107,0.08);
+  border: 1px solid rgba(255,107,107,0.2);
+  border-radius: 8px;
+  padding: 7px 10px;
+  display: flex; align-items: flex-start; gap: 7px;
+  display: none;
+}
+.cookie-alert-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); flex-shrink: 0; margin-top: 3px; }
+.cookie-alert-text { font-size: 11px; color: var(--red); line-height: 1.4; }
+
+/* CAT COLORS */
+.cat-advertising { color: var(--red); }
+.cat-data-broker { color: var(--red); }
+.cat-analytics { color: var(--amber); }
+.cat-tag-manager { color: var(--amber); }
+.cat-social { color: var(--amber); }
+.cat-crm { color: var(--accent2); }
+.cat-marketing { color: var(--accent2); }
+.cat-consent { color: var(--green); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.35C16.5 22.15 20 17.25 20 12V6L12 2z" fill="white"/>
+      </svg>
+    </div>
+    <span class="logo-text">PrivacyGuard</span>
+  </div>
+  <div class="domain-pill" id="domainPill">Loading...</div>
+</div>
+
+<div id="loadingState" class="loading-state">
+  <div class="spinner"></div>
+  Scanning this page...
+</div>
+
+<div id="mainContent" style="display:none">
+  <div class="score-bar">
+    <div class="score-circle" id="scoreCircle">
+      <div class="score-num" id="scoreNum">—</div>
+      <div class="score-lbl">score</div>
+    </div>
+    <div class="score-info">
+      <div class="score-title" id="scoreTitle">Analyzing...</div>
+      <div class="score-sub">
+        <span class="live-dot"></span>
+        <span id="scoreSubText">Watching network requests in real time</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-val" id="statTrackers" style="color:var(--muted)">0</div>
+      <div class="stat-lbl">trackers</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="statAds" style="color:var(--muted)">0</div>
+      <div class="stat-lbl">ad networks</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="statDataBrokers" style="color:var(--muted)">0</div>
+      <div class="stat-lbl">data brokers</div>
+    </div>
+  </div>
+
+  <div class="cookie-alert" id="cookieAlert">
+    <div class="cookie-alert-dot"></div>
+    <div class="cookie-alert-text" id="cookieAlertText">Cookie dark pattern detected on this page.</div>
+  </div>
+
+  <div class="section-header">
+    <span class="section-title">Live tracker feed</span>
+    <span class="section-badge" id="trackerBadge" style="background:rgba(0,206,201,0.1);color:var(--green);border:1px solid rgba(0,206,201,0.2)">0 found</span>
+  </div>
+
+  <div class="tracker-list" id="trackerList">
+    <div class="empty-state">
+      <div class="empty-icon">🛡️</div>
+      <div class="empty-title">No trackers detected yet</div>
+      <div class="empty-sub">PrivacyGuard is watching all network requests on this page in real time.</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <span class="footer-left" id="footerTime">PrivacyGuard v1.0</span>
+  <button class="open-website" id="openWebsite">Full scan on privacyguard.app ↗</button>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

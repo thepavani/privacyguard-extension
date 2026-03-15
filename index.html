@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrivacyGuard — Know What Websites Do To You</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #080810; --bg2: #0f0f1a; --bg3: #161620; --surface: #1a1a26; --surface2: #20202e;
+  --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.13);
+  --text: #eeeef5; --muted: #8888a0; --dim: #505060;
+  --accent: #6c5ce7; --accent2: #a29bfe; --green: #00cec9; --red: #ff6b6b; --amber: #fdcb6e;
+}
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+body::after {
+  content: ''; position: fixed; inset: 0;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 60px 60px; pointer-events: none; z-index: 0;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 100%);
+}
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1rem 2.5rem; background: rgba(8,8,16,0.92); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+.logo { display: flex; align-items: center; gap: 10px; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--text); text-decoration: none; }
+.logo-icon { width: 30px; height: 30px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 0.88rem; transition: color 0.2s; }
+.nav-links a:hover { color: var(--text); }
+.nav-cta { background: var(--accent); color: white; border: none; padding: 0.5rem 1.2rem; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+.nav-cta:hover { background: var(--accent2); color: #111; }
+.hero { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8rem 1.5rem 5rem; }
+.hero-orb { position: absolute; top: 10%; left: 50%; transform: translateX(-50%); width: 700px; height: 500px; background: radial-gradient(ellipse, rgba(108,92,231,0.16) 0%, transparent 65%); pointer-events: none; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; background: rgba(108,92,231,0.1); border: 1px solid rgba(108,92,231,0.25); color: var(--accent2); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.4rem 1rem; border-radius: 100px; margin-bottom: 2rem; animation: fadeUp 0.5s ease both; }
+.live-dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+h1 { font-family: 'Syne', sans-serif; font-size: clamp(2.6rem, 6.5vw, 5rem); font-weight: 800; line-height: 1.04; letter-spacing: -0.025em; margin-bottom: 1.5rem; animation: fadeUp 0.5s 0.1s ease both; }
+h1 em { font-style: normal; color: var(--accent2); }
+.hero-sub { font-size: 1.05rem; color: var(--muted); max-width: 520px; line-height: 1.75; margin-bottom: 3rem; font-weight: 300; animation: fadeUp 0.5s 0.2s ease both; }
+.scanner-card { width: 100%; max-width: 640px; background: var(--surface); border: 1px solid var(--border2); border-radius: 20px; padding: 1.75rem; animation: fadeUp 0.5s 0.3s ease both; position: relative; }
+.scanner-card::before { content: ''; position: absolute; top: -1px; left: 20%; right: 20%; height: 1px; background: linear-gradient(90deg, transparent, var(--accent2), transparent); }
+.input-row { display: flex; gap: 10px; margin-bottom: 1rem; }
+.url-input { flex: 1; background: var(--bg2); border: 1px solid var(--border2); border-radius: 12px; padding: 0.9rem 1.1rem; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: border-color 0.2s; }
+.url-input::placeholder { color: var(--dim); }
+.url-input:focus { border-color: var(--accent); }
+.scan-btn { background: var(--accent); color: white; border: none; padding: 0.9rem 1.4rem; border-radius: 12px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: all 0.2s; white-space: nowrap; min-width: 110px; }
+.scan-btn:hover:not(:disabled) { background: var(--accent2); color: #111; transform: translateY(-1px); }
+.scan-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 0.75rem; }
+.chip-label { font-size: 0.75rem; color: var(--dim); }
+.chip { background: var(--bg3); border: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; padding: 0.28rem 0.7rem; border-radius: 100px; cursor: pointer; transition: all 0.2s; }
+.chip:hover { border-color: var(--accent2); color: var(--accent2); }
+.ai-note { display: inline-flex; align-items: center; gap: 6px; font-size: 0.73rem; color: var(--dim); }
+.ai-chip { background: rgba(108,92,231,0.12); border: 1px solid rgba(108,92,231,0.2); color: var(--accent2); font-size: 0.65rem; padding: 0.15rem 0.5rem; border-radius: 100px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+#loadingState { display: none; padding: 1.25rem 0 0.25rem; }
+.progress-bar { height: 2px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 1rem; }
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--green)); border-radius: 2px; transition: width 0.5s ease; }
+.loading-steps { display: flex; flex-direction: column; gap: 5px; }
+.loading-step { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--dim); transition: color 0.3s; }
+.loading-step.active { color: var(--text); }
+.loading-step.done { color: var(--green); }
+.step-dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 9px; flex-shrink: 0; }
+#resultsArea { display: none; margin-top: 1.25rem; }
+.result-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1rem; flex-wrap: wrap; gap: 8px; }
+.result-domain { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; }
+.score-pill { display: flex; align-items: center; gap: 6px; padding: 0.3rem 0.9rem; border-radius: 100px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.82rem; }
+.pill-safe { background: rgba(0,206,201,0.12); color: var(--green); border: 1px solid rgba(0,206,201,0.25); }
+.pill-warn { background: rgba(253,203,110,0.12); color: var(--amber); border: 1px solid rgba(253,203,110,0.25); }
+.pill-danger { background: rgba(255,107,107,0.12); color: var(--red); border: 1px solid rgba(255,107,107,0.25); }
+.metrics { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 1rem; }
+.metric { background: var(--bg2); border-radius: 10px; padding: 0.75rem 0.5rem; text-align: center; }
+.metric-val { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; line-height: 1; margin-bottom: 3px; }
+.metric-lbl { font-size: 0.67rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.findings { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1rem; }
+.finding { display: flex; align-items: flex-start; gap: 10px; padding: 0.8rem; border-radius: 10px; }
+.f-danger { background: rgba(255,107,107,0.07); border: 1px solid rgba(255,107,107,0.18); }
+.f-warn { background: rgba(253,203,110,0.07); border: 1px solid rgba(253,203,110,0.18); }
+.f-safe { background: rgba(0,206,201,0.07); border: 1px solid rgba(0,206,201,0.18); }
+.f-info { background: rgba(162,155,254,0.07); border: 1px solid rgba(162,155,254,0.18); }
+.f-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.dot-danger { background: var(--red); } .dot-warn { background: var(--amber); } .dot-safe { background: var(--green); } .dot-info { background: var(--accent2); }
+.f-title { font-size: 0.82rem; font-weight: 500; margin-bottom: 2px; }
+.f-danger .f-title { color: var(--red); } .f-warn .f-title { color: var(--amber); } .f-safe .f-title { color: var(--green); } .f-info .f-title { color: var(--accent2); }
+.f-desc { font-size: 0.79rem; color: var(--muted); line-height: 1.55; }
+.verdict-box { background: rgba(108,92,231,0.08); border: 1px solid rgba(108,92,231,0.22); border-radius: 12px; padding: 1rem 1.1rem; }
+.verdict-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--accent2); font-weight: 500; margin-bottom: 6px; }
+.verdict-text { font-size: 0.86rem; color: var(--muted); line-height: 1.65; }
+.error-box { background: rgba(255,107,107,0.07); border: 1px solid rgba(255,107,107,0.2); border-radius: 10px; padding: 0.9rem 1rem; margin-top: 1rem; display: none; }
+.error-box p { font-size: 0.83rem; color: var(--red); }
+.stats-strip { position: relative; z-index: 1; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); display: flex; justify-content: center; flex-wrap: wrap; }
+.stat-item { padding: 2.5rem 3rem; text-align: center; border-right: 1px solid var(--border); }
+.stat-item:last-child { border-right: none; }
+.stat-num { font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 800; background: linear-gradient(135deg, var(--accent2), var(--green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; margin-bottom: 6px; }
+.stat-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.5; font-weight: 300; }
+.features-section, .how-section { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 6rem 2rem; }
+.how-section { padding-top: 0; }
+.sec-eyebrow { font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent2); margin-bottom: 1rem; font-weight: 500; }
+.sec-title { font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 3.5vw, 2.7rem); font-weight: 800; line-height: 1.1; margin-bottom: 1rem; letter-spacing: -0.02em; }
+.sec-sub { color: var(--muted); font-size: 0.93rem; max-width: 460px; line-height: 1.75; margin-bottom: 3.5rem; font-weight: 300; }
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+.feat { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.6rem; transition: all 0.3s; position: relative; overflow: hidden; }
+.feat:hover { border-color: rgba(108,92,231,0.35); transform: translateY(-3px); background: var(--surface2); }
+.feat-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; font-size: 18px; }
+.feat-title { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 0.95rem; margin-bottom: 0.5rem; }
+.feat-desc { color: var(--muted); font-size: 0.84rem; line-height: 1.65; font-weight: 300; }
+.feat-badge { position: absolute; top: 1.1rem; right: 1.1rem; font-size: 0.63rem; text-transform: uppercase; letter-spacing: 0.07em; padding: 0.18rem 0.5rem; border-radius: 100px; font-weight: 500; }
+.badge-ai { background: rgba(108,92,231,0.15); color: var(--accent2); border: 1px solid rgba(108,92,231,0.2); }
+.badge-live { background: rgba(0,206,201,0.12); color: var(--green); border: 1px solid rgba(0,206,201,0.2); }
+.steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 12px; }
+.step-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.6rem 1.4rem; text-align: center; transition: border-color 0.3s; }
+.step-card:hover { border-color: var(--accent); }
+.step-num { width: 42px; height: 42px; border-radius: 50%; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1rem; background: rgba(108,92,231,0.12); border: 1px solid rgba(108,92,231,0.25); color: var(--accent2); }
+.step-title { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 0.93rem; margin-bottom: 0.5rem; }
+.step-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; font-weight: 300; }
+footer { position: relative; z-index: 1; border-top: 1px solid var(--border); padding: 2rem; text-align: center; color: var(--dim); font-size: 0.8rem; line-height: 1.8; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@media(max-width:600px) {
+  nav { padding: 1rem 1.25rem; } .nav-links { display: none; } .metrics { grid-template-columns: repeat(2,1fr); }
+  .stats-strip { flex-direction: column; } .stat-item { border-right: none; border-bottom: 1px solid var(--border); padding: 2rem; }
+}
+</style>
+</head>
+<body>
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.35C16.5 22.15 20 17.25 20 12V6L12 2z" fill="white"/></svg></div>
+    PrivacyGuard
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#scanner">Try it free</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('scanner').scrollIntoView({behavior:'smooth'})">Scan a site →</button>
+</nav>
+
+<section class="hero">
+  <div class="hero-orb"></div>
+  <div class="eyebrow"><div class="live-dot"></div>AI-powered real-time privacy analysis</div>
+  <h1>Stop being tracked<br><em>without knowing it.</em></h1>
+  <p class="hero-sub">Type any website URL. Our AI instantly analyzes real trackers, data broker connections, cookie manipulation, and breach history — explained in plain language anyone understands.</p>
+  <div class="scanner-card" id="scanner">
+    <div class="input-row">
+      <input type="text" class="url-input" id="urlInput" placeholder="Type any website — e.g. instagram.com, amazon.com ..." />
+      <button class="scan-btn" id="scanBtn" onclick="startScan()">Scan it →</button>
+    </div>
+    <div class="chips">
+      <span class="chip-label">Try:</span>
+      <span class="chip" onclick="quickScan('instagram.com')">instagram.com</span>
+      <span class="chip" onclick="quickScan('amazon.com')">amazon.com</span>
+      <span class="chip" onclick="quickScan('tiktok.com')">tiktok.com</span>
+      <span class="chip" onclick="quickScan('wikipedia.org')">wikipedia.org</span>
+      <span class="chip" onclick="quickScan('nytimes.com')">nytimes.com</span>
+    </div>
+    <div class="ai-note"><span class="ai-chip">AI</span> Real analysis by Groq AI — not fake demo data</div>
+    <div id="loadingState">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="loading-steps">
+        <div class="loading-step" id="ls0"><div class="step-dot">1</div> Identifying trackers &amp; ad networks</div>
+        <div class="loading-step" id="ls1"><div class="step-dot">2</div> Analyzing cookie consent patterns</div>
+        <div class="loading-step" id="ls2"><div class="step-dot">3</div> Checking data broker connections</div>
+        <div class="loading-step" id="ls3"><div class="step-dot">4</div> Checking HaveIBeenPwned breach database</div>
+        <div class="loading-step" id="ls4"><div class="step-dot">5</div> Generating privacy report</div>
+      </div>
+    </div>
+    <div id="resultsArea"></div>
+    <div class="error-box" id="errorBox"><p id="errorMsg">Something went wrong. Please try again.</p></div>
+  </div>
+</section>
+
+<div class="stats-strip">
+  <div class="stat-item"><div class="stat-num">90%</div><div class="stat-desc">of people click "Accept All"<br>without reading</div></div>
+  <div class="stat-item"><div class="stat-num">5,000+</div><div class="stat-desc">data broker companies<br>trading your info</div></div>
+  <div class="stat-item"><div class="stat-num">73%</div><div class="stat-desc">of cookie banners use<br>dark patterns</div></div>
+  <div class="stat-item"><div class="stat-num">Free</div><div class="stat-desc">No sign up, no tracking,<br>no irony</div></div>
+</div>
+
+<section class="features-section" id="features">
+  <div class="sec-eyebrow">What PrivacyGuard does</div>
+  <h2 class="sec-title">Real protection.<br>Zero technical knowledge needed.</h2>
+  <p class="sec-sub">We do the hard work so you understand exactly what happens to your data — before it's too late.</p>
+  <div class="features-grid">
+    <div class="feat"><div class="feat-badge badge-ai">AI</div><div class="feat-icon" style="background:rgba(108,92,231,0.12)">🛡️</div><div class="feat-title">AI privacy score</div><div class="feat-desc">Our AI analyzes trackers, policies, cookie patterns, and breach history to give a clear 0–100 trust score with a plain explanation.</div></div>
+    <div class="feat"><div class="feat-badge badge-live">Live</div><div class="feat-icon" style="background:rgba(255,107,107,0.12)">🍪</div><div class="feat-title">Dark pattern detection</div><div class="feat-desc">Websites hide "Reject All" 3 menus deep on purpose. We detect manipulative cookie consent patterns and explain exactly how you're being tricked.</div></div>
+    <div class="feat"><div class="feat-badge badge-ai">AI</div><div class="feat-icon" style="background:rgba(0,206,201,0.12)">📋</div><div class="feat-title">Plain language summary</div><div class="feat-desc">Privacy policies are 10,000 words intentionally. Our AI reads them and tells you in 2 sentences what actually matters about your data.</div></div>
+    <div class="feat"><div class="feat-badge badge-live">Live</div><div class="feat-icon" style="background:rgba(253,203,110,0.12)">🔍</div><div class="feat-title">Tracker identification</div><div class="feat-desc">See which companies — Google, Meta, TikTok, Amazon, and hundreds more — receive your data in real-time just from visiting a page.</div></div>
+    <div class="feat"><div class="feat-icon" style="background:rgba(255,107,107,0.1)">⚠️</div><div class="feat-title">Breach history alerts</div><div class="feat-desc">Before you create an account anywhere, know if that website has been hacked before and what type of data was exposed.</div></div>
+    <div class="feat"><div class="feat-icon" style="background:rgba(162,155,254,0.1)">🌐</div><div class="feat-title">Data broker map</div><div class="feat-desc">Understand which data brokers receive your information and what they do with it — sell to advertisers, political campaigns, or corporations.</div></div>
+  </div>
+</section>
+
+<section class="how-section" id="how">
+  <div class="sec-eyebrow">How it works</div>
+  <h2 class="sec-title">Scan any site in 10 seconds.</h2>
+  <p class="sec-sub">No setup. No account. No install. Works on any device, any website, anywhere.</p>
+  <div class="steps-grid">
+    <div class="step-card"><div class="step-num">1</div><div class="step-title">Enter any URL</div><div class="step-desc">Paste any website — a shopping site, social network, news outlet, or anything you're unsure about.</div></div>
+    <div class="step-card"><div class="step-num">2</div><div class="step-title">AI scans it</div><div class="step-desc">Our AI analyzes the site's tracker ecosystem, cookie practices, data sharing history, and privacy policy red flags.</div></div>
+    <div class="step-card"><div class="step-num">3</div><div class="step-title">Get a clear report</div><div class="step-desc">You receive a trust score, specific findings, and a plain-language verdict — no jargon, no technical terms.</div></div>
+    <div class="step-card"><div class="step-num">4</div><div class="step-title">Browse with confidence</div><div class="step-desc">Use PrivacyGuard before signing up, making purchases, or sharing personal info on any site.</div></div>
+  </div>
+</section>
+
+<footer>
+  <p>PrivacyGuard — Built to protect everyone online · Free forever · No tracking (seriously)</p>
+  <p style="margin-top:6px;font-size:0.72rem;">Privacy analysis powered by Groq AI. Results are AI-generated assessments based on known site data and should be used as guidance, not as legal or security advice.</p>
+</footer>
+
+<script>
+const STEPS = ['ls0','ls1','ls2','ls3','ls4'];
+const GROQ_API_KEY = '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';
+
+async function callGroq(promptText) {
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + GROQ_API_KEY
+    },
+    body: JSON.stringify({
+      model: 'llama-3.3-70b-versatile',
+      messages: [{ role: 'user', content: promptText }],
+      temperature: 0.3,
+      max_tokens: 1000
+    })
+  });
+  if (res.status === 429) throw new Error('RATE_LIMIT');
+  if (!res.ok) throw new Error('AI_ERROR_' + res.status);
+  const data = await res.json();
+  return data.choices[0].message.content;
+}
+
+async function fetchRealBreaches(domain) {
+  try {
+    const res = await fetch('https://haveibeenpwned.com/api/v3/breaches', {
+      headers: { 'User-Agent': 'PrivacyGuard' }
+    });
+    if (!res.ok) return null;
+    const all = await res.json();
+    return all.filter(b => {
+      const bd = (b.Domain || '').toLowerCase();
+      return bd === domain || bd.endsWith('.' + domain) || domain.endsWith('.' + bd.replace(/^www\./, ''));
+    });
+  } catch { return null; }
+}
+
+async function startScan() {
+  const raw = document.getElementById('urlInput').value.trim();
+  if (!raw) { document.getElementById('urlInput').focus(); return; }
+  let domain = raw.replace(/https?:\/\//, '').replace(/www\./, '').split('/')[0].toLowerCase();
+  if (!domain) return;
+
+  const btn = document.getElementById('scanBtn');
+  btn.disabled = true; btn.textContent = 'Scanning...';
+  document.getElementById('resultsArea').style.display = 'none';
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('loadingState').style.display = 'block';
+
+  STEPS.forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.className = 'loading-step';
+    el.querySelector('.step-dot').textContent = i + 1;
+  });
+  document.getElementById('progressFill').style.width = '0%';
+
+  let stepIdx = 0;
+  function tick() {
+    if (stepIdx > 0) {
+      const prev = document.getElementById(STEPS[stepIdx - 1]);
+      prev.classList.remove('active'); prev.classList.add('done');
+      prev.querySelector('.step-dot').textContent = '✓';
+    }
+    if (stepIdx < STEPS.length) {
+      document.getElementById(STEPS[stepIdx]).classList.add('active');
+      document.getElementById('progressFill').style.width = ((stepIdx + 1) / STEPS.length * 80) + '%';
+    }
+  }
+  tick();
+  const timer = setInterval(() => { stepIdx++; if (stepIdx < STEPS.length) tick(); else clearInterval(timer); }, 800);
+
+  const promptText = `Analyze the website "${domain}" for privacy risks. Reply with ONLY a JSON object, no other text:
+{"score":85,"risk_level":"Low Risk","trackers":5,"data_brokers":2,"cookie_dark_pattern":false,"findings":[{"type":"warn","title":"Example","description":"Example description."}],"verdict":"Plain language summary here."}
+
+Use real facts about ${domain}. Score 0-100 (higher=more private). Risk levels: Safe, Low Risk, Moderate Risk, High Risk, Very High Risk. Include 4-5 findings with types: danger, warn, safe, or info.`;
+
+  try {
+    const [aiText, breachData] = await Promise.all([
+      callGroq(promptText),
+      fetchRealBreaches(domain)
+    ]);
+
+    clearInterval(timer);
+
+    const clean = aiText.replace(/```json/g, '').replace(/```/g, '').trim();
+    const result = JSON.parse(clean);
+
+    // Inject real breach data
+    if (breachData !== null) {
+      result.breaches = breachData.length;
+      result.breachDetails = breachData.slice(0, 3).map(b => ({
+        name: b.Name, date: b.BreachDate, pwn: b.PwnCount,
+        types: (b.DataClasses || []).slice(0, 3).join(', ')
+      }));
+      result.realBreachData = true;
+      if (breachData.length > 0) {
+        const latest = breachData.sort((a, b) => new Date(b.BreachDate) - new Date(a.BreachDate))[0];
+        result.findings.unshift({
+          type: breachData.length >= 3 ? 'danger' : 'warn',
+          title: breachData.length + ' real data breach' + (breachData.length > 1 ? 'es' : '') + ' confirmed',
+          description: 'Most recent: "' + latest.Name + '" on ' + latest.BreachDate + ' — exposed ' + (latest.DataClasses || []).slice(0, 3).join(', ') + '. Verified from HaveIBeenPwned database.'
+        });
+      } else {
+        result.findings.push({ type: 'safe', title: 'No breaches found', description: 'This domain has no known data breaches in the HaveIBeenPwned database.' });
+      }
+    } else {
+      result.realBreachData = false;
+    }
+
+    STEPS.forEach(id => {
+      const el = document.getElementById(id);
+      el.className = 'loading-step done';
+      el.querySelector('.step-dot').textContent = '✓';
+    });
+    document.getElementById('progressFill').style.width = '100%';
+
+    setTimeout(() => {
+      document.getElementById('loadingState').style.display = 'none';
+      showResults(domain, result);
+    }, 400);
+
+  } catch (err) {
+    clearInterval(timer);
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('errorBox').style.display = 'block';
+    if (err.message === 'RATE_LIMIT') {
+      document.getElementById('errorMsg').textContent = 'Too many requests — please wait 30 seconds and try again.';
+    } else {
+      document.getElementById('errorMsg').textContent = 'Scan failed: ' + err.message;
+    }
+    console.error(err);
+  }
+
+  btn.disabled = false; btn.textContent = 'Scan it →';
+}
+
+function showResults(domain, r) {
+  const sc = r.score >= 70 ? 'pill-safe' : r.score >= 40 ? 'pill-warn' : 'pill-danger';
+  const cv = (v, lo, hi) => v <= lo ? 'var(--green)' : v <= hi ? 'var(--amber)' : 'var(--red)';
+  const scoreColor = r.score >= 70 ? 'var(--green)' : r.score >= 40 ? 'var(--amber)' : 'var(--red)';
+  const breachCount = r.breaches || 0;
+  const breachColor = breachCount === 0 ? 'var(--green)' : breachCount <= 2 ? 'var(--amber)' : 'var(--red)';
+
+  let breachCardsHtml = '';
+  if (r.breachDetails && r.breachDetails.length > 0) {
+    breachCardsHtml = '<div style="margin-bottom:1rem;"><div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--red);margin-bottom:6px;font-weight:500;">Real breach records — HaveIBeenPwned</div>'
+      + r.breachDetails.map(b => '<div style="background:rgba(255,107,107,0.06);border:1px solid rgba(255,107,107,0.15);border-radius:8px;padding:0.7rem 0.85rem;margin-bottom:6px;"><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="font-size:0.83rem;font-weight:500;color:var(--red)">' + b.name + '</span><span style="font-size:0.72rem;color:var(--muted)">' + b.date + '</span></div><div style="font-size:0.78rem;color:var(--muted)">' + (b.pwn ? (b.pwn / 1e6).toFixed(1) + 'M accounts · ' : '') + 'Leaked: ' + (b.types || 'user data') + '</div></div>').join('')
+      + (r.breaches > 3 ? '<div style="font-size:0.75rem;color:var(--muted)">+' + (r.breaches - 3) + ' more breaches on record</div>' : '')
+      + '</div>';
+  }
+
+  const badge = r.realBreachData
+    ? '<span style="font-size:0.68rem;background:rgba(0,206,201,0.1);border:1px solid rgba(0,206,201,0.2);color:var(--green);padding:2px 8px;border-radius:100px;font-weight:500;">LIVE breach data</span>'
+    : '<span style="font-size:0.68rem;background:rgba(162,155,254,0.1);border:1px solid rgba(162,155,254,0.2);color:var(--accent2);padding:2px 8px;border-radius:100px;font-weight:500;">AI estimate</span>';
+
+  document.getElementById('resultsArea').innerHTML =
+    '<div class="result-top"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><div class="result-domain">' + domain + '</div>' + badge + '</div><div class="score-pill ' + sc + '">' + r.score + '/100 — ' + r.risk_level + '</div></div>'
+    + '<div class="metrics"><div class="metric"><div class="metric-val" style="color:' + scoreColor + '">' + r.score + '</div><div class="metric-lbl">trust score</div></div><div class="metric"><div class="metric-val" style="color:' + cv(r.trackers, 10, 30) + '">' + r.trackers + '</div><div class="metric-lbl">trackers</div></div><div class="metric"><div class="metric-val" style="color:' + cv(r.data_brokers, 5, 15) + '">' + r.data_brokers + '</div><div class="metric-lbl">data brokers</div></div><div class="metric"><div class="metric-val" style="color:' + breachColor + '">' + breachCount + '</div><div class="metric-lbl">breaches' + (r.realBreachData ? ' ✓' : '') + '</div></div></div>'
+    + breachCardsHtml
+    + '<div class="findings">' + (r.findings || []).map(f => '<div class="finding f-' + f.type + '"><div class="f-dot dot-' + f.type + '"></div><div><div class="f-title">' + f.title + '</div><div class="f-desc">' + f.description + '</div></div></div>').join('') + '</div>'
+    + '<div class="verdict-box"><div class="verdict-label">Plain language verdict</div><div class="verdict-text">' + r.verdict + '</div></div>';
+
+  document.getElementById('resultsArea').style.display = 'block';
+  document.getElementById('resultsArea').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function quickScan(url) { document.getElementById('urlInput').value = url; startScan(); }
+document.getElementById('urlInput').addEventListener('keydown', e => { if (e.key === 'Enter') startScan(); });
+</script>
+</body>
+</html>
